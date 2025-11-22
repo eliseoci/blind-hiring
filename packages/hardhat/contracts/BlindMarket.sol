@@ -40,7 +40,7 @@ contract BlindMarket {
         emit JobPosted(jobCount, msg.sender, msg.value);
     }
 
-    function apply(uint256 jobId, string memory _skills) public {
+    function applyToJob(uint256 jobId, string memory _skills) public {
         require(jobId > 0 && jobId <= jobCount, "Job does not exist");
         require(!jobs[jobId].isFilled, "Job is already filled");
         require(msg.sender != jobs[jobId].employer, "Employer cannot apply");
@@ -78,7 +78,7 @@ contract BlindMarket {
 
         job.isFilled = true;
 
-        (bool success, ) = worker.call{value: job.bounty}("");
+        (bool success, ) = worker.call{ value: job.bounty }("");
         require(success, "Failed to pay bounty");
 
         emit WorkerHired(jobId, worker);

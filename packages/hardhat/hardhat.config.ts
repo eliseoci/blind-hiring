@@ -9,6 +9,7 @@ import "solidity-coverage";
 import "@nomicfoundation/hardhat-verify";
 import "hardhat-deploy";
 import "hardhat-deploy-ethers";
+import "@oasisprotocol/sapphire-hardhat";
 import { task } from "hardhat/config";
 import generateTsAbis from "./scripts/generateTsAbis";
 
@@ -124,6 +125,16 @@ const config: HardhatUserConfig = {
     celoSepolia: {
       url: "https://forno.celo-sepolia.celo-testnet.org/",
       accounts: [deployerPrivateKey],
+    },
+    sapphire: {
+      url: "https://sapphire.oasis.io",
+      accounts: [deployerPrivateKey],
+      chainId: 23294,
+    },
+    sapphireTestnet: {
+      url: "https://testnet.sapphire.oasis.io",
+      accounts: [deployerPrivateKey],
+      chainId: 23295,
     },
   },
   // Configuration for harhdat-verify plugin
