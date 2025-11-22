@@ -17,6 +17,7 @@ contract BlindMarket {
 
     event JobPosted(uint256 indexed jobId, address indexed employer, uint256 bounty);
     event Applied(uint256 indexed jobId, address indexed worker);
+    event WorkerHired(uint256 indexed jobId, address indexed worker);
 
     struct Applicant {
         address workerAddress;
@@ -60,5 +61,26 @@ contract BlindMarket {
         }
 
         return publicApps;
+    }
+
+    function hire(uint256 jobId, uint256 applicantIndex) public {
+        require(jobId > 0 && jobId <= jobCount, "Job does not exist");
+        Job storage job = jobs[jobId];
+
+        require(msg.sender == job.employer, "Only employer can hire");
+        require(!job.isFilled, "Job already filled");
+
+        Applicant[] storage apps = jobApplicants[jobId];
+        require(applicantIndex < apps.length, "Invalid applicant index");
+
+        Applicant memory selectedApplicant = apps[applicantIndex];
+        address worker = selectedApplicant.workerAddress;
+
+        job.isFilled = true;
+
+        (bool success, ) = worker.call{value: job.bounty}("");
+        require(success, "Failed to pay bounty");
+
+        emit WorkerHired(jobId, worker);
     }
 }
