@@ -23,6 +23,10 @@ contract BlindMarket {
         string skills;
     }
 
+    struct ApplicantView {
+        string skills;
+    }
+
     mapping(uint256 => Applicant[]) private jobApplicants;
 
     function postJob(string memory _desc) public payable {
@@ -43,5 +47,18 @@ contract BlindMarket {
         jobApplicants[jobId].push(Applicant(msg.sender, _skills));
 
         emit Applied(jobId, msg.sender);
+    }
+
+    function getApplicants(uint256 jobId) public view returns (ApplicantView[] memory) {
+        require(jobId > 0 && jobId <= jobCount, "Job does not exist");
+
+        Applicant[] storage apps = jobApplicants[jobId];
+        ApplicantView[] memory publicApps = new ApplicantView[](apps.length);
+
+        for (uint256 i = 0; i < apps.length; i++) {
+            publicApps[i] = ApplicantView(apps[i].skills);
+        }
+
+        return publicApps;
     }
 }
