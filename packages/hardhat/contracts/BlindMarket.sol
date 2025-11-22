@@ -16,6 +16,14 @@ contract BlindMarket {
     mapping(uint256 => Job) public jobs;
 
     event JobPosted(uint256 indexed jobId, address indexed employer, uint256 bounty);
+    event Applied(uint256 indexed jobId, address indexed worker);
+
+    struct Applicant {
+        address workerAddress;
+        string skills;
+    }
+
+    mapping(uint256 => Applicant[]) private jobApplicants;
 
     function postJob(string memory _desc) public payable {
         require(bytes(_desc).length > 0, "Description cannot be empty");
@@ -25,5 +33,15 @@ contract BlindMarket {
         jobs[jobCount] = Job(jobCount, msg.sender, _desc, msg.value, false);
 
         emit JobPosted(jobCount, msg.sender, msg.value);
+    }
+
+    function apply(uint256 jobId, string memory _skills) public {
+        require(jobId > 0 && jobId <= jobCount, "Job does not exist");
+        require(!jobs[jobId].isFilled, "Job is already filled");
+        require(msg.sender != jobs[jobId].employer, "Employer cannot apply");
+
+        jobApplicants[jobId].push(Applicant(msg.sender, _skills));
+
+        emit Applied(jobId, msg.sender);
     }
 }
